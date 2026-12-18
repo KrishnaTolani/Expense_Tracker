@@ -6,6 +6,9 @@ node_modules/
 .env.local
 .env.*.local
 
+# Test artifacts
+backend/tests/.mongo-uri
+
 # Build output
 backend/coverage/
 frontend/dist/

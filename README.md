@@ -17,7 +17,7 @@ Expense_Tracker/
 
 - **Phase 1 (done)** — repository scaffold, documentation skeleton.
 - **Phase 2 (done)** — backend API: JWT auth (register/login/me), expense CRUD with filtering, pagination, sorting, aggregation-based summary, layered Express structure, validation and centralised error handling.
-- **Phase 3 (next)** — backend integration tests (Jest + Supertest).
+- **Phase 3 (done)** — backend integration tests: 21 Jest + Supertest cases over an in-memory MongoDB, covering auth (register/login/me, token rejection), expense CRUD, filtering, pagination metadata, ownership isolation between users, aggregation summary and error envelopes.
 - **Phase 4/5 (planned)** — React frontend: auth pages, dashboard with charts, expense management screens.
 - **Phase 6 (planned)** — final documentation, AI-tool usage write-up, screenshots.
 
@@ -33,5 +33,11 @@ npm run dev               # http://localhost:5000
 ```
 
 Requires Node.js >= 18 and a reachable MongoDB instance (local or Atlas).
+
+Run the backend test suite (uses an in-memory MongoDB, no local database needed):
+
+```bash
+npm test
+```
 
 REST API summary and architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

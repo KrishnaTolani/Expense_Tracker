@@ -55,6 +55,7 @@ expenseSchema.set('toJSON', {
   transform: (_doc, ret) => {
     ret.id = ret._id.toString();
     delete ret._id;
+    delete ret.user; // internal owner reference, not part of the API contract
     return ret;
   }
 });
