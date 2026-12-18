@@ -136,9 +136,11 @@ The application was built in documented phases, each pushed separately so the re
 
 ## AI development experience
 
-AI pair-programming tooling was used throughout the build as an accelerator, with every generated artefact independently reviewed, run and tested before being committed. The workflow per task was: state the requirement and constraints, let the assistant propose code, then verify behaviour manually (run the app, exercise the endpoint, read the diff) before accepting it. The sessions below are the concrete record of that workflow.
+The Code0 AI coding assistant was used to support targeted improvements during the development of SpendWise. The interactions focused on code quality, maintainability, security review and test coverage. All suggested changes were reviewed against the existing application structure and requirements.
 
-Documented activities (pair-programming sessions with the AI coding assistant integrated into VS Code):
+
+Documented activities (Code0 sessions):
+
 
 1. **Controller structure review and refactoring (backend)** — the layered Express skeleton (config / models / validators / controllers / routes / middleware) was drafted with AI assistance, then the expense controller was refactored for readability and consistency (single filter-object construction, one shared sort map, reused validation chains) while preserving the API contract. *Independently verified:* each endpoint was exercised with live HTTP calls against a local MongoDB (register, login, CRUD, summary) and every response shape checked by hand before wiring tests around it. *Outcome:* working API committed in Phase 2.
 2. **Security and error-handling review of the expense controller** — the controller was reviewed for security and correctness: user ownership validation on every read/write (so users only ever touch their own records), scoped queries, correct status codes and the centralised error middleware (400 + field details, 401, 404 ownership veil, 409 duplicates), compared line by line. *Independently verified:* negative-path tests (weak passwords, bad categories, malformed ObjectIds, unknown fields) and an additional pagination-clamping integration test were added and pass. *Outcome:* consistent, ownership-safe error envelopes across the API.
