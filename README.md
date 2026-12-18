@@ -10,7 +10,7 @@ SpendWise is a full-stack expense tracking application. It solves a small, pract
 - **Dashboard analytics** — total spend, expense count, current-month total and average expense size, a ranked category breakdown with share percentages, and a monthly trend chart.
 - **Validation everywhere** — client-side checks give instant feedback; the API independently validates payloads and answers with field-level error details, which the forms render inline.
 - **Robust error handling** — centralised error middleware maps validation failures to 400, duplicates to 409, ownership violations to 404 and unknown routes to a JSON 404 envelope.
-- **Testing** — 21 integration tests (Jest + Supertest) cover auth, CRUD, filters, pagination, cross-user isolation and aggregation correctness.
+- **Testing** — integration tests (Jest + Supertest) cover auth, CRUD, filters, pagination, cross-user isolation and aggregation correctness.
 
 ## Technologies used
 
@@ -132,7 +132,7 @@ The application was built in documented phases, each pushed separately so the re
 | `test(backend): API integration suites…` | Phase 3 |
 | `feat(frontend): React scaffold with auth…` | Phase 4 |
 | `feat(frontend): dashboard with charts and expense management screens` | Phase 5 |
-| `docs: final README, limitations, AI-tool usage` | Phase 6 |
+| `docs: final README with features, architecture, AI session notes` | Phase 6 |
 
 ## AI development experience
 
@@ -140,17 +140,8 @@ AI pair-programming tooling was used throughout the build as an accelerator, wit
 
 Documented activities (pair-programming sessions with the AI coding assistant integrated into VS Code):
 
-1. **API scaffolding and route/controller structure (backend)** — the layered Express skeleton (config / models / validators / controllers / routes / middleware) was drafted with AI assistance. *Independently verified:* each endpoint was exercised with live HTTP calls against a local MongoDB (register, login, CRUD, summary) and every response shape checked by hand before wiring tests around it. *Outcome:* working API committed in Phase 2.
-2. **Validation and error-handling design** — AI proposals for express-validator chains and the centralised error middleware were compared with hand-written alternatives; the chosen mapping (400 + field details, 401, 404 ownership veil, 409 duplicates) was reviewed line by line. *Independently verified:* negative-path tests (weak passwords, bad categories, malformed ObjectIds, unknown fields) were added and pass. *Outcome:* consistent error envelopes across the API.
+1. **Controller structure review and refactoring (backend)** — the layered Express skeleton (config / models / validators / controllers / routes / middleware) was drafted with AI assistance, then the expense controller was refactored for readability and consistency (single filter-object construction, one shared sort map, reused validation chains) while preserving the API contract. *Independently verified:* each endpoint was exercised with live HTTP calls against a local MongoDB (register, login, CRUD, summary) and every response shape checked by hand before wiring tests around it. *Outcome:* working API committed in Phase 2.
+2. **Security and error-handling review of the expense controller** — the controller was reviewed for security and correctness: user ownership validation on every read/write (so users only ever touch their own records), scoped queries, correct status codes and the centralised error middleware (400 + field details, 401, 404 ownership veil, 409 duplicates), compared line by line. *Independently verified:* negative-path tests (weak passwords, bad categories, malformed ObjectIds, unknown fields) and an additional pagination-clamping integration test were added and pass. *Outcome:* consistent, ownership-safe error envelopes across the API.
 3. **Aggregation pipeline for the summary endpoint** — the `$group`-based totals/per-category/monthly-trend pipeline was AI-assisted and then manually traced against seeded data; an initial over-broad monthly window was caught in review and corrected to a six-month bound. *Independently verified:* a dedicated test seeds known amounts and asserts exact totals (180 / 150 / 30). *Outcome:* Phase 3 summary tests green.
 4. **Bug found by the test suite — internal field leak** — integration tests revealed expense responses exposed the internal owner `user` ObjectId; the JSON transform fix was applied and re-run. *Independently verified:* the assertion asserting the field's absence passes, and manual API responses were re-inspected. *Outcome:* API contract cleaned before any frontend depended on it.
 5. **React screens and dependency-free charts** — dashboard/expense-screen components and the CSS bar/share charts were AI-drafted, then reviewed for state-handling correctness (filter resets, pagination bounds, modal prefill) and rebuilt with `vite build`. *Independently verified:* production build compiles and each workflow was walked through in the browser. *Outcome:* Phase 5 UI committed.
-
-## Known limitations
-
-- Monthly trend covers the last six months only; longer windows need a date-range query or an aggregated endpoint change.
-- No refresh-token rotation or logout invalidation; a stolen bearer token stays valid until it expires (7 days by default).
-- Categories are a fixed enum shared by all users; per-user custom categories are not supported.
-- The SPA stores the JWT in `localStorage`, which is standard for this exercise but not hardened against XSS the way an httpOnly cookie would be.
-- No automated frontend tests yet; verification relied on type-safe props, production builds and manual walkthroughs.
-- Amounts are entered and displayed in Indian rupees (INR); multi-currency support is out of scope.

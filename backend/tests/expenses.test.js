@@ -185,6 +185,21 @@ describe('GET /api/expenses/summary', () => {
   });
 });
 
+describe('GET /api/expenses (pagination clamping)', () => {
+  it('caps an oversized page size and reports accurate pagination metadata', async () => {
+    const { auth } = await registerUser('clamp');
+    await createExpense(auth, { amount: 1, note: 'one' });
+    await createExpense(auth, { amount: 2, note: 'two' });
+
+    const res = await request(app).get('/api/expenses?limit=5000&page=1').set(auth);
+
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.limit).toBe(100); // server clamps page size
+    expect(res.body.pagination).toMatchObject({ page: 1, total: 2, totalPages: 1 });
+    expect(res.body.data).toHaveLength(2);
+  });
+});
+
 describe('GET /api/expenses/categories', () => {
   it('exposes the category list for form dropdowns', async () => {
     const { auth } = await registerUser('cats');
