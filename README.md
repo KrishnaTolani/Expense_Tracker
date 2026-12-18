@@ -47,7 +47,7 @@ Expense_Tracker/
 └── docs/                  architecture notes + screenshots
 ```
 
-Request lifecycle and the full REST endpoint table are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short: routes run validator chains, a JWT guard attaches the authenticated user, controllers scope every query to that user's id, and all errors funnel into one handler that emits a consistent `{ error: { message, details } }` envelope. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
+Request lifecycle and the full REST endpoint table are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and a complete technical walkthrough — workflows, data model, endpoint-by-endpoint request/response reference, validation mapping, security notes, test inventory and phase log — lives in [docs/PROJECT.md](docs/PROJECT.md). In short: routes run validator chains, a JWT guard attaches the authenticated user, controllers scope every query to that user's id, and all errors funnel into one handler that emits a consistent `{ error: { message, details } }` envelope. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
 
 ## Setting up MongoDB
 
