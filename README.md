@@ -18,7 +18,8 @@ Expense_Tracker/
 - **Phase 1 (done)** — repository scaffold, documentation skeleton.
 - **Phase 2 (done)** — backend API: JWT auth (register/login/me), expense CRUD with filtering, pagination, sorting, aggregation-based summary, layered Express structure, validation and centralised error handling.
 - **Phase 3 (done)** — backend integration tests: 21 Jest + Supertest cases over an in-memory MongoDB, covering auth (register/login/me, token rejection), expense CRUD, filtering, pagination metadata, ownership isolation between users, aggregation summary and error envelopes.
-- **Phase 4/5 (planned)** — React frontend: auth pages, dashboard with charts, expense management screens.
+- **Phase 4 (done)** — React (Vite) frontend scaffold: Axios API client with JWT header and error normalisation, auth context with token persistence and profile bootstrap, protected routing, navbar, login and registration pages with client-side validation plus server field errors surfaced inline.
+- **Phase 5 (planned)** — dashboard with summary charts and the expense management screens (list, filters, pagination, create/edit/delete).
 - **Phase 6 (planned)** — final documentation, AI-tool usage write-up, screenshots.
 
 The full feature list, setup instructions, screenshots and the AI development experience section are completed in the final phase of the README (see git history for the phase-by-phase build).
@@ -33,6 +34,16 @@ npm run dev               # http://localhost:5000
 ```
 
 Requires Node.js >= 18 and a reachable MongoDB instance (local or Atlas).
+
+Frontend quick start:
+
+```bash
+cd frontend
+npm install
+npm run dev           # http://localhost:5173
+```
+
+The SPA expects the backend on `http://localhost:5000`; override with `VITE_API_URL` in `frontend/.env.local`.
 
 Run the backend test suite (uses an in-memory MongoDB, no local database needed):
 

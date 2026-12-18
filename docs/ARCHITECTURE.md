@@ -53,12 +53,18 @@ backend/
 - **User**: name, unique lowercase email, bcrypt password hash (never returned by the API).
 - **Expense**: user reference, amount (0.01–1,000,000), category (enum of 9), date, note (max 200 chars). Compound indexes on `{user, date}` and `{user, category}` back the list and summary queries.
 
-## Frontend layout (planned, landed in later phases)
+## Frontend layout
 
 ```
 frontend/src/
-├── api/        Axios client + endpoint wrappers
-├── components/ reusable UI (layout, forms, charts)
-├── pages/      route-level views (Login, Register, Dashboard, Expenses)
-└── context/   auth state
+├── api/        client.js (Axios instance, JWT header, error normalisation)
+│               auth.js, expenses.js (typed endpoint wrappers)
+├── context/    AuthContext.jsx (session state, login/register/logout)
+├── components/ Navbar, ProtectedRoute, Field (reusable labeled input)
+├── pages/      route-level views (Login, Register, Dashboard)
+├── App.jsx     route table with auth guards
+├── main.jsx    entry point wiring Router + AuthProvider
+└── styles.css  shared design tokens and component styles
 ```
+
+The frontend reads `VITE_API_URL` (see `frontend/.env.example`) and defaults to `http://localhost:5000`.
