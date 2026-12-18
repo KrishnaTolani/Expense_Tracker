@@ -113,9 +113,9 @@ The application was built in documented phases, each pushed separately so the re
 
 ## AI development experience
 
-AI pair-programming tooling was used throughout the build as an accelerator, with every generated artefact independently reviewed, run and tested before being committed. The workflow per task was: state the requirement and constraints, let the tool propose code, then verify behaviour manually (run the app, exercise the endpoint, read the diff) before accepting it.
+AI pair-programming tooling was used throughout the build as an accelerator, with every generated artefact independently reviewed, run and tested before being committed. The workflow per task was: state the requirement and constraints, let the assistant propose code, then verify behaviour manually (run the app, exercise the endpoint, read the diff) before accepting it. The sessions below are the concrete record of that workflow.
 
-Documented activities (tool: Code0 VS Code extension):
+Documented activities (pair-programming sessions with the AI coding assistant integrated into VS Code):
 
 1. **API scaffolding and route/controller structure (backend)** — the layered Express skeleton (config / models / validators / controllers / routes / middleware) was drafted with AI assistance. *Independently verified:* each endpoint was exercised with live HTTP calls against a local MongoDB (register, login, CRUD, summary) and every response shape checked by hand before wiring tests around it. *Outcome:* working API committed in Phase 2.
 2. **Validation and error-handling design** — AI proposals for express-validator chains and the centralised error middleware were compared with hand-written alternatives; the chosen mapping (400 + field details, 401, 404 ownership veil, 409 duplicates) was reviewed line by line. *Independently verified:* negative-path tests (weak passwords, bad categories, malformed ObjectIds, unknown fields) were added and pass. *Outcome:* consistent error envelopes across the API.
