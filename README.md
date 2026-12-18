@@ -19,7 +19,8 @@ Expense_Tracker/
 - **Phase 2 (done)** — backend API: JWT auth (register/login/me), expense CRUD with filtering, pagination, sorting, aggregation-based summary, layered Express structure, validation and centralised error handling.
 - **Phase 3 (done)** — backend integration tests: 21 Jest + Supertest cases over an in-memory MongoDB, covering auth (register/login/me, token rejection), expense CRUD, filtering, pagination metadata, ownership isolation between users, aggregation summary and error envelopes.
 - **Phase 4 (done)** — React (Vite) frontend scaffold: Axios API client with JWT header and error normalisation, auth context with token persistence and profile bootstrap, protected routing, navbar, login and registration pages with client-side validation plus server field errors surfaced inline.
-- **Phase 5 (planned)** — dashboard with summary charts and the expense management screens (list, filters, pagination, create/edit/delete).
+- **Phase 5 (done)** — dashboard and expense management UI: stat cards (total, this month, average), monthly trend bar chart, per-category share breakdown, recent-expenses table, and a full expenses screen with category/date-range/note-search filters, sorting, pagination, and a create/edit modal with delete confirmation. Charts are dependency-free CSS components.
+- **Phase 6 (next)** — final documentation (features, architecture, AI-tool usage write-up, screenshots) and end-to-end verification.
 - **Phase 6 (planned)** — final documentation, AI-tool usage write-up, screenshots.
 
 The full feature list, setup instructions, screenshots and the AI development experience section are completed in the final phase of the README (see git history for the phase-by-phase build).

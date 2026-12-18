@@ -18,6 +18,12 @@ export default function Navbar() {
       <nav className="nav-links">
         {user ? (
           <>
+            <Link className="nav-link" to="/">
+              Dashboard
+            </Link>
+            <Link className="nav-link" to="/expenses">
+              Expenses
+            </Link>
             <span className="muted">Hi, {user.name}</span>
             <button type="button" className="btn btn-ghost" onClick={handleLogout}>
               Sign out

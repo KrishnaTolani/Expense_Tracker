@@ -60,8 +60,10 @@ frontend/src/
 ├── api/        client.js (Axios instance, JWT header, error normalisation)
 │               auth.js, expenses.js (typed endpoint wrappers)
 ├── context/    AuthContext.jsx (session state, login/register/logout)
-├── components/ Navbar, ProtectedRoute, Field (reusable labeled input)
-├── pages/      route-level views (Login, Register, Dashboard)
+├── components/ Navbar, ProtectedRoute, Field, StatCard, TrendChart,
+│               CategoryBreakdown, ExpenseForm (create/edit modal)
+├── pages/      route-level views (Login, Register, Dashboard, Expenses)
+├── lib/        currency/date formatting helpers
 ├── App.jsx     route table with auth guards
 ├── main.jsx    entry point wiring Router + AuthProvider
 └── styles.css  shared design tokens and component styles
