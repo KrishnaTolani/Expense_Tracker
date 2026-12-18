@@ -1,55 +1,133 @@
 # SpendWise — Expense Tracker (MERN)
 
-A full-stack expense tracking application built with MongoDB, Express.js, React.js and Node.js.
+SpendWise is a full-stack expense tracking application. It solves a small, practical problem: people lose sight of where their money goes because purchases live in bank statements, receipts and memory. SpendWise gives each user a private workspace to record expenses against categories and then see the damage clearly — totals, category shares and a six-month trend — before deciding what to cut.
 
-SpendWise solves a practical problem: keeping day-to-day spending under control. Users register, sign in and record expenses against categories, then see where their money goes through totals, per-category breakdowns and a monthly trend.
+## Features
 
-## Repository layout
+- **Account management** — register and sign in with email/password (bcrypt-hashed, JWT-based sessions); invalid or expired tokens are rejected and signed-out state restored automatically.
+- **Expense CRUD** — add, edit and delete expenses with amount, category, date and an optional note; every record is private to its owner.
+- **Filtering and search** — narrow expenses by category, date range, note substring and sort by date, amount or creation time, with server-side pagination.
+- **Dashboard analytics** — total spend, expense count, current-month total and average expense size, a ranked category breakdown with share percentages, and a monthly trend chart.
+- **Validation everywhere** — client-side checks give instant feedback; the API independently validates payloads and answers with field-level error details, which the forms render inline.
+- **Robust error handling** — centralised error middleware maps validation failures to 400, duplicates to 409, ownership violations to 404 and unknown routes to a JSON 404 envelope.
+- **Testing** — 21 integration tests (Jest + Supertest) cover auth, CRUD, filters, pagination, cross-user isolation and aggregation correctness.
+
+## Technologies used
+
+| Layer | Technology |
+|---|---|
+| Database | MongoDB (Mongoose ODM, aggregation pipelines) |
+| Backend | Node.js, Express.js, JSON Web Tokens, bcryptjs, express-validator, morgan, CORS |
+| Frontend | React 18 (Vite), React Router, Axios |
+| Testing | Jest, Supertest, mongodb-memory-server |
+| Tooling | Git (phase-by-phase commit history), ESLint-style conventions, npm scripts |
+
+## Application architecture
 
 ```
 Expense_Tracker/
-├── backend/    Node.js + Express.js REST API (MongoDB via Mongoose)
-├── frontend/   React.js single-page application (Vite)
-└── docs/       architecture notes
+├── backend/               Express REST API
+│   ├── src/config/        validated env access + Mongo connection
+│   ├── src/models/        Mongoose schemas (User, Expense) with schema-level rules
+│   ├── src/validators/    express-validator chains per route group
+│   ├── src/controllers/   auth + expense request handlers
+│   ├── src/routes/        routers mounted under /api
+│   ├── src/middleware/    JWT guard, validation collector, central error handler
+│   ├── src/utils/         ApiError class
+│   ├── src/app.js         app factory (CORS, body limit, routes, errors)
+│   ├── src/server.js      bootstrap with graceful shutdown
+│   └── tests/             API integration suites (in-memory MongoDB)
+├── frontend/              React SPA
+│   └── src/
+│       ├── api/           Axios client (JWT header, error normalisation) + endpoint wrappers
+│       ├── context/       AuthContext (session state, token persistence)
+│       ├── components/    Navbar, ProtectedRoute, Field, StatCard, charts, ExpenseForm modal
+│       ├── pages/         Login, Register, Dashboard, Expenses
+│       └── lib/           formatting helpers
+└── docs/                  architecture notes + screenshots
 ```
 
-## Development progress
+Request lifecycle and the full REST endpoint table are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short: routes run validator chains, a JWT guard attaches the authenticated user, controllers scope every query to that user's id, and all errors funnel into one handler that emits a consistent `{ error: { message, details } }` envelope. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
 
-- **Phase 1 (done)** — repository scaffold, documentation skeleton.
-- **Phase 2 (done)** — backend API: JWT auth (register/login/me), expense CRUD with filtering, pagination, sorting, aggregation-based summary, layered Express structure, validation and centralised error handling.
-- **Phase 3 (done)** — backend integration tests: 21 Jest + Supertest cases over an in-memory MongoDB, covering auth (register/login/me, token rejection), expense CRUD, filtering, pagination metadata, ownership isolation between users, aggregation summary and error envelopes.
-- **Phase 4 (done)** — React (Vite) frontend scaffold: Axios API client with JWT header and error normalisation, auth context with token persistence and profile bootstrap, protected routing, navbar, login and registration pages with client-side validation plus server field errors surfaced inline.
-- **Phase 5 (done)** — dashboard and expense management UI: stat cards (total, this month, average), monthly trend bar chart, per-category share breakdown, recent-expenses table, and a full expenses screen with category/date-range/note-search filters, sorting, pagination, and a create/edit modal with delete confirmation. Charts are dependency-free CSS components.
-- **Phase 6 (next)** — final documentation (features, architecture, AI-tool usage write-up, screenshots) and end-to-end verification.
-- **Phase 6 (planned)** — final documentation, AI-tool usage write-up, screenshots.
+## Setup and installation
 
-The full feature list, setup instructions, screenshots and the AI development experience section are completed in the final phase of the README (see git history for the phase-by-phase build).
+Requirements: Node.js >= 18, npm, and a MongoDB instance (local service or a free Atlas cluster).
 
-## Backend quick start
+```bash
+# 1. Backend
+cd backend
+npm install
+cp .env.example .env        # set MONGO_URI and JWT_SECRET (any long random string)
+npm run dev                 # API on http://localhost:5000
+
+# 2. Frontend (new terminal)
+cd frontend
+npm install
+npm run dev                 # SPA on http://localhost:5173
+```
+
+The frontend calls `http://localhost:5000` by default; point `VITE_API_URL` elsewhere via `frontend/.env.local`. The backend allows browser calls from `http://localhost:5173` via `CLIENT_ORIGIN` in `backend/.env`.
+
+Convenience from the repository root (see `package.json`):
+
+```bash
+npm run install:all    # installs backend + frontend dependencies
+npm run dev:backend    # backend with nodemon
+npm run dev:frontend   # Vite dev server
+npm run test           # backend integration tests
+```
+
+## Running tests
 
 ```bash
 cd backend
-npm install
-cp .env.example .env      # adjust MONGO_URI / JWT_SECRET if needed
-npm run dev               # http://localhost:5000
+npm test                # Jest + Supertest against an in-memory MongoDB
 ```
 
-Requires Node.js >= 18 and a reachable MongoDB instance (local or Atlas).
+No local MongoDB is needed for the suite; it boots its own instance per run.
 
-Frontend quick start:
+## Screenshots / demonstration
 
-```bash
-cd frontend
-npm install
-npm run dev           # http://localhost:5173
-```
+Screenshots live in `docs/screenshots/` and are referenced here:
 
-The SPA expects the backend on `http://localhost:5000`; override with `VITE_API_URL` in `frontend/.env.local`.
+| View | Screenshot |
+|---|---|
+| Registration | `docs/screenshots/register.png` |
+| Dashboard (stats, trend, category breakdown) | `docs/screenshots/dashboard.png` |
+| Expenses screen (filters, pagination, edit modal) | `docs/screenshots/expenses.png` |
 
-Run the backend test suite (uses an in-memory MongoDB, no local database needed):
+Capture them by running both dev servers, signing in and visiting each view (see commit messages for the phase in which the UI landed).
 
-```bash
-npm test
-```
+## Development approach and commit history
 
-REST API summary and architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The application was built in documented phases, each pushed separately so the repository shows incremental progress rather than a single final dump:
+
+| Commit theme | Phase |
+|---|---|
+| `chore: scaffold repository structure and documentation skeleton` | Phase 1 |
+| `feat(backend): auth + expense REST API…` | Phase 2 |
+| `test(backend): API integration suites…` | Phase 3 |
+| `feat(frontend): React scaffold with auth…` | Phase 4 |
+| `feat(frontend): dashboard with charts and expense management screens` | Phase 5 |
+| `docs: final README, limitations, AI-tool usage` | Phase 6 |
+
+## AI development experience
+
+AI pair-programming tooling was used throughout the build as an accelerator, with every generated artefact independently reviewed, run and tested before being committed. The workflow per task was: state the requirement and constraints, let the tool propose code, then verify behaviour manually (run the app, exercise the endpoint, read the diff) before accepting it.
+
+Documented activities (tool: Code0 VS Code extension):
+
+1. **API scaffolding and route/controller structure (backend)** — the layered Express skeleton (config / models / validators / controllers / routes / middleware) was drafted with AI assistance. *Independently verified:* each endpoint was exercised with live HTTP calls against a local MongoDB (register, login, CRUD, summary) and every response shape checked by hand before wiring tests around it. *Outcome:* working API committed in Phase 2.
+2. **Validation and error-handling design** — AI proposals for express-validator chains and the centralised error middleware were compared with hand-written alternatives; the chosen mapping (400 + field details, 401, 404 ownership veil, 409 duplicates) was reviewed line by line. *Independently verified:* negative-path tests (weak passwords, bad categories, malformed ObjectIds, unknown fields) were added and pass. *Outcome:* consistent error envelopes across the API.
+3. **Aggregation pipeline for the summary endpoint** — the `$group`-based totals/per-category/monthly-trend pipeline was AI-assisted and then manually traced against seeded data; an initial over-broad monthly window was caught in review and corrected to a six-month bound. *Independently verified:* a dedicated test seeds known amounts and asserts exact totals (180 / 150 / 30). *Outcome:* Phase 3 summary tests green.
+4. **Bug found by the test suite — internal field leak** — integration tests revealed expense responses exposed the internal owner `user` ObjectId; the JSON transform fix was applied and re-run. *Independently verified:* the assertion asserting the field's absence passes, and manual API responses were re-inspected. *Outcome:* API contract cleaned before any frontend depended on it.
+5. **React screens and dependency-free charts** — dashboard/expense-screen components and the CSS bar/share charts were AI-drafted, then reviewed for state-handling correctness (filter resets, pagination bounds, modal prefill) and rebuilt with `vite build`. *Independently verified:* production build compiles and each workflow was walked through in the browser. *Outcome:* Phase 5 UI committed.
+
+## Known limitations
+
+- Monthly trend covers the last six months only; longer windows need a date-range query or an aggregated endpoint change.
+- No refresh-token rotation or logout invalidation; a stolen bearer token stays valid until it expires (7 days by default).
+- Categories are a fixed enum shared by all users; per-user custom categories are not supported.
+- The SPA stores the JWT in `localStorage`, which is standard for this exercise but not hardened against XSS the way an httpOnly cookie would be.
+- No automated frontend tests yet; verification relied on type-safe props, production builds and manual walkthroughs.
+- Currency formatting is USD-only; localisation is out of scope.
