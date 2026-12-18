@@ -49,6 +49,29 @@ Expense_Tracker/
 
 Request lifecycle and the full REST endpoint table are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short: routes run validator chains, a JWT guard attaches the authenticated user, controllers scope every query to that user's id, and all errors funnel into one handler that emits a consistent `{ error: { message, details } }` envelope. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
 
+## Setting up MongoDB
+
+The application needs one reachable MongoDB instance; pick either option below.
+
+### Option A — local MongoDB Community Server
+
+1. Download MongoDB Community Server for your OS from the official download centre (Windows/macOS/Linux installers are listed under "MongoDB Community Server").
+2. Install it. On Windows the installer offers "Install MongoDB as a Service" — keep that checked; the service then starts automatically on port 27017. On macOS/Linux, follow the platform steps in the official installation docs.
+3. Verify it is running:
+   - Windows: open `services.msc` and check the `MongoDB Server` service, or run `Test-NetConnection 127.0.0.1 -Port 27017` in PowerShell (should print `True`).
+   - Any OS: if you have MongoDB Compass or `mongosh` installed, connect to `mongodb://127.0.0.1:27017`.
+4. Leave `MONGO_URI` in `backend/.env` as the default `mongodb://127.0.0.1:27017/spendwise`. Mongoose creates the `spendwise` database and collections automatically on first write; nothing to create by hand.
+
+### Option B — MongoDB Atlas (free cluster, no local install)
+
+1. Create a free account and build an M0 (free) cluster.
+2. Under *Database Access*, create a database user and password.
+3. Under *Network Access*, allow your current IP address (or 0.0.0.0/0 for a quick demo).
+4. Click *Connect → Drivers*, copy the connection string (it looks like `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority`), replace `<user>`/`<password>` with your database user credentials, and append the database name: `...mongodb.net/spendwise?retryWrites=true&w=majority`.
+5. Put that full string into `MONGO_URI` in `backend/.env`.
+
+Either way the API validates the connection at startup (`src/config/db.js`) and logs `[db] connected to ...`; if the URI is wrong the server exits with a clear startup error.
+
 ## Setup and installation
 
 Requirements: Node.js >= 18, npm, and a MongoDB instance (local service or a free Atlas cluster).
@@ -130,4 +153,4 @@ Documented activities (pair-programming sessions with the AI coding assistant in
 - Categories are a fixed enum shared by all users; per-user custom categories are not supported.
 - The SPA stores the JWT in `localStorage`, which is standard for this exercise but not hardened against XSS the way an httpOnly cookie would be.
 - No automated frontend tests yet; verification relied on type-safe props, production builds and manual walkthroughs.
-- Currency formatting is USD-only; localisation is out of scope.
+- Amounts are entered and displayed in Indian rupees (INR); multi-currency support is out of scope.
