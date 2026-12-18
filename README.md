@@ -1,6 +1,23 @@
 # SpendWise — Expense Tracker (MERN)
 
-SpendWise is a full-stack expense tracking application. It solves a small, practical problem: people lose sight of where their money goes because purchases live in bank statements, receipts and memory. SpendWise gives each user a private workspace to record expenses against categories and then see the damage clearly — totals, category shares and a six-month trend — before deciding what to cut.
+## Problem statement
+
+Everyday spending is scattered: a UPI payment here, a card swipe there, some cash that vanishes without a trace. Each transaction is recorded somewhere, but only in places designed for banking, not for understanding.
+
+## The core problem
+
+None of those places answers the one question that changes behaviour — "where is my money actually going this month?" — because:
+
+- statements list transactions but never **categorise** them, so patterns stay invisible;
+- the data arrives too **late** (end-of-cycle statements) to correct course mid-month;
+- everything is **fragmented** across apps, cards and cash, so no single view exists;
+- keeping a manual ledger is tedious, so people abandon it within days.
+
+The gap is not another payments app; it is a **structured, private ledger with instant feedback**: record an expense once, then immediately see totals, category shares and a monthly trend.
+
+## Our solution
+
+SpendWise is a full-stack MERN application that is exactly that ledger. Each user gets a private workspace: expenses are logged in seconds against category, date and amount (displayed in rupees), stored in MongoDB under ownership-scoped indexes, and reflected instantly on a dashboard that computes totals, per-category breakdowns and a six-month trend through aggregation pipelines running inside the database. Validation and error handling operate on both the client and the API so the ledger stays trustworthy, and the whole flow — register, record, review — needs no training to use.
 
 ## Features
 
@@ -58,7 +75,7 @@ The persistence layer is a first-class part of the design, not a detail hidden b
 - **Indexes matched to queries** — `{ user: 1, date: -1 }` backs the default newest-first listing and date-range filters; `{ user: 1, category: 1 }` backs category filters and the summary's category grouping; a unique index on `users.email` backs login lookups and prevents duplicate registrations.
 - **Aggregation for analytics** — the summary endpoint runs `$match`/`$group`/`$sort` pipelines inside MongoDB (overall totals, per-category totals, month-bucketed trend bounded to six months), so the API returns small aggregates instead of scanning documents into Node.js.
 - **Connection handling** — one pooled Mongoose connection is opened at startup (failure aborts boot with a clear error) and closed on shutdown signals; tests swap the instance for `mongodb-memory-server` with a dropped database between suites.
-- **Instance choice** — `MONGO_URI` alone selects local Community Server or a free Atlas cluster (setup steps in "Setting up MongoDB" above); no application code differs between them. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
+- **Instance choice** — `MONGO_URI` alone selects local Community Server or a free Atlas cluster (setup steps in "Setting up MongoDB" above); no application code differs between them.
 
 ## Setting up MongoDB
 

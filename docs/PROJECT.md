@@ -1,10 +1,20 @@
 # SpendWise — Complete Project Document
 
-This document is the full technical walkthrough of the SpendWise expense tracker: the problem it solves, user workflows, architecture, data model, every API endpoint with request/response examples, validation and security rules, testing strategy and the phase-by-phase development log. The README covers the submission-facing summary; this file goes deep.
+This document is the full technical walkthrough of the SpendWise expense tracker. It follows the same arc as the README, in depth: the problem and its root cause, the solution approach, user workflows, architecture, database design, every API endpoint with request/response examples, validation and security rules, testing strategy and the phase-by-phase development log.
 
 ## 1. Problem statement
 
-Day-to-day spending is scattered across bank statements, UPI apps, cards and cash. Nobody scrolls a statement to answer "where did my salary actually go this month?". The missing artifact is a single private ledger with structure (category, date, amount) and instant feedback (totals, category shares, monthly trend). SpendWise provides exactly that with zero setup friction: register, log an expense in seconds, glance at the dashboard.
+### 1.1 Context
+
+Day-to-day spending happens everywhere: bank statements, UPI apps, cards and cash. Every transaction is technically recorded, but only inside systems built for payment processing, not for personal insight.
+
+### 1.2 The core problem
+
+No single source answers "where did my salary actually go this month?" Statements do not categorise transactions, so patterns stay hidden; they arrive after the month is over, too late to change anything; they are fragmented across instruments; and manual ledgers collapse under their own tedium. The missing artifact is a single private ledger with structure (category, date, amount) and instant feedback (totals, category shares, monthly trend).
+
+### 1.3 How SpendWise solves it
+
+SpendWise is that ledger, built as a focused MERN application. Recording an expense takes seconds (amount, category, date, optional note). Storage is a MongoDB `expenses` collection indexed by owner and date/category so every personal list, filter and analytics query is index-backed. Insight is computed where the data lives: aggregation pipelines return totals, category breakdowns and a six-month trend directly from the database to the dashboard. Validation runs client-side for immediacy and server-side for authority, ownership is enforced on every query so each ledger is strictly private, and integration tests lock the behaviour in. The result: register, log, glance at the dashboard — and course-correct the same day, not next cycle.
 
 ## 2. User workflows
 

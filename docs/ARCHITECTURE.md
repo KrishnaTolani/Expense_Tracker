@@ -1,5 +1,11 @@
 # Architecture
 
+## Problem and solution in brief
+
+- **Problem** — personal spending is recorded across statements, UPI apps, cards and cash, in systems built for payments rather than understanding.
+- **Core problem** — nothing categorises or consolidates that data in time to act on it: patterns stay invisible, feedback arrives after the month closes, and manual ledgers get abandoned.
+- **Solution** — SpendWise, a MERN application giving each user a private expense ledger: fast capture (amount/category/date/note), MongoDB-backed storage with ownership-scoped indexes, in-database aggregation for dashboard analytics, and validated APIs behind a React SPA. The sections below describe how that solution is engineered.
+
 ## High level
 
 - **frontend/** — React SPA (Vite). Talks to the REST API over HTTP with Axios; a JWT is stored client-side and sent as a Bearer token.
