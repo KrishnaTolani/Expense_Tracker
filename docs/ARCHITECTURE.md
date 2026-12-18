@@ -48,10 +48,34 @@ backend/
 | PUT | `/api/expenses/:id` | JWT | Update expense |
 | DELETE | `/api/expenses/:id` | JWT | Delete expense |
 
-## Data model
+## Database layer (MongoDB)
 
-- **User**: name, unique lowercase email, bcrypt password hash (never returned by the API).
-- **Expense**: user reference, amount (0.01–1,000,000), category (enum of 9), date, note (max 200 chars). Compound indexes on `{user, date}` and `{user, category}` back the list and summary queries.
+The database is designed with the same layering discipline as the API code.
+
+### Collections
+
+- **users**: name, unique lowercase email, bcrypt password hash (never returned by the API). A unique index on `email` backs login lookups and blocks duplicate registrations at the storage layer.
+- **expenses**: owner reference (`user` ObjectId), amount (0.01–1,000,000), category enum (9 values), date, note (≤ 200 chars). Owner-by-reference (rather than embedding expenses under users) keeps user documents tiny and makes each expense a single-document write, update or delete.
+
+### Index strategy mapped to query shapes
+
+| Index | Serves |
+|---|---|
+| `expenses { user: 1, date: -1 }` | newest-first list sort and `from`/`to` date filters, always scoped to one user |
+| `expenses { user: 1, category: 1 }` | category filters and the summary's per-category `$group` |
+| `users { email: 1 }` unique | login lookup and duplicate-email rejection |
+
+Every hot read path leads with the owning user, which is what these compound indexes encode.
+
+### Aggregation pipelines
+
+`GET /api/expenses/summary` runs three pipelines in parallel inside MongoDB: overall totals, per-category totals sorted by spend, and month-bucketed totals (`$year`/`$month` grouping bounded to the trailing six months by a `$gte` match). Analytics stay in the database engine; the API ships small JSON aggregates.
+
+### Connection lifecycle and environments
+
+- Startup connects a single pooled Mongoose connection (`src/config/db.js`, `strictQuery` enabled); failure aborts boot, and SIGINT/SIGTERM close both the HTTP server and the Mongo connection.
+- Test runs never touch a deployment: `mongodb-memory-server` provides an isolated in-memory instance, with the database dropped between suites for determinism.
+- `MONGO_URI` selects local Community Server or MongoDB Atlas; the application is identical across both. Setup instructions for each live in the repository README.
 
 ## Frontend layout
 

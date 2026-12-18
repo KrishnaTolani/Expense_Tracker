@@ -10,6 +10,7 @@ SpendWise is a full-stack expense tracking application. It solves a small, pract
 - **Dashboard analytics** — total spend, expense count, current-month total and average expense size, a ranked category breakdown with share percentages, and a monthly trend chart.
 - **Validation everywhere** — client-side checks give instant feedback; the API independently validates payloads and answers with field-level error details, which the forms render inline.
 - **Robust error handling** — centralised error middleware maps validation failures to 400, duplicates to 409, ownership violations to 404 and unknown routes to a JSON 404 envelope.
+- **MongoDB data layer** — two collections (`users`, `expenses`) designed around ownership-scoped compound indexes (`{user, date}`, `{user, category}`, unique email) so list, filter and summary queries all hit index-backed paths; dashboard totals and category/monthly breakdowns are computed server-side in MongoDB via aggregation pipelines rather than in application code.
 - **Testing** — integration tests (Jest + Supertest) cover auth, CRUD, filters, pagination, cross-user isolation and aggregation correctness.
 
 ## Technologies used
@@ -47,7 +48,17 @@ Expense_Tracker/
 └── docs/                  architecture notes + screenshots
 ```
 
-Request lifecycle and the full REST endpoint table are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and a complete technical walkthrough — workflows, data model, endpoint-by-endpoint request/response reference, validation mapping, security notes, test inventory and phase log — lives in [docs/PROJECT.md](docs/PROJECT.md). In short: routes run validator chains, a JWT guard attaches the authenticated user, controllers scope every query to that user's id, and all errors funnel into one handler that emits a consistent `{ error: { message, details } }` envelope. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
+Request lifecycle and the full REST endpoint table are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and a complete technical walkthrough — workflows, data model, endpoint-by-endpoint request/response reference, validation mapping, security notes, test inventory and phase log — lives in [docs/PROJECT.md](docs/PROJECT.md). In short: routes run validator chains, a JWT guard attaches the authenticated user, controllers scope every query to that user's id, and all errors funnel into one handler that emits a consistent `{ error: { message, details } }` envelope.
+
+## Database (MongoDB)
+
+The persistence layer is a first-class part of the design, not a detail hidden behind the API:
+
+- **Storage model** — a `spendwise` database with `users` and `expenses` collections; expenses embed their fields (amount, category, date, note) and reference their owner by ObjectId. Collections and indexes are created by Mongoose on first write.
+- **Indexes matched to queries** — `{ user: 1, date: -1 }` backs the default newest-first listing and date-range filters; `{ user: 1, category: 1 }` backs category filters and the summary's category grouping; a unique index on `users.email` backs login lookups and prevents duplicate registrations.
+- **Aggregation for analytics** — the summary endpoint runs `$match`/`$group`/`$sort` pipelines inside MongoDB (overall totals, per-category totals, month-bucketed trend bounded to six months), so the API returns small aggregates instead of scanning documents into Node.js.
+- **Connection handling** — one pooled Mongoose connection is opened at startup (failure aborts boot with a clear error) and closed on shutdown signals; tests swap the instance for `mongodb-memory-server` with a dropped database between suites.
+- **Instance choice** — `MONGO_URI` alone selects local Community Server or a free Atlas cluster (setup steps in "Setting up MongoDB" above); no application code differs between them. The frontend keeps a single Axios instance that attaches the token and normalises API errors so pages can render field-level messages.
 
 ## Setting up MongoDB
 

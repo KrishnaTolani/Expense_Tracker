@@ -86,9 +86,17 @@ Expense_Tracker/
 - Route guards (`ProtectedRoute`) render a loading state while the token check runs, then either the page or a redirect to `/login`.
 - Pages fetch through the `api/` wrappers only — no component calls Axios directly.
 
-## 4. Data model
+## 4. Database design (MongoDB)
 
-### 4.1 User
+### 4.1 Why MongoDB and how it is used
+
+SpendWise's data is document-shaped: an expense is one self-contained document (amount, category, date, note, owner reference) with no joins against unrelated data and no multi-record transactions. That maps naturally onto MongoDB collections and lets the summary endpoint lean on the aggregation framework (`$match` / `$group` / `$sort`) instead of pulling raw documents into Node.js for reduction. Mongoose adds schema-level validation (types, bounds, enums), typed models and automatic index creation on top of the driver.
+
+Two collections back the app: `users` and `expenses`. Databases and collections are created lazily by MongoDB on first write — the runbook's `spendwise` database needs no manual setup. The connection string (`MONGO_URI`) selects the instance: local Community Server or an Atlas cluster; nothing else in the codebase changes between the two.
+
+### 4.2 Collections and schemas
+
+**users**
 
 | Field | Type | Rules |
 |---|---|---|
@@ -97,7 +105,7 @@ Expense_Tracker/
 | passwordHash | String | bcrypt hash (cost 10); never serialised (toSafeObject) |
 | timestamps | Date | createdAt / updatedAt |
 
-### 4.2 Expense
+**expenses**
 
 | Field | Type | Rules |
 |---|---|---|
@@ -107,7 +115,28 @@ Expense_Tracker/
 | date | Date | required |
 | note | String | trimmed, ≤ 200 chars, default '' |
 
-Indexes: `{ user: 1, date: -1 }` for the default list sort and date-range filters; `{ user: 1, category: 1 }` for category filters and summary aggregation. Both collections are created by Mongoose on first write.
+The owner link is a single ObjectId reference (not an embedded array on the user document), which keeps user documents tiny and lets each expense be written, updated and deleted in one document operation.
+
+### 4.3 Indexing strategy
+
+| Index | Queries it serves |
+|---|---|
+| `expenses { user: 1, date: -1 }` | default list sort (newest first) and the `from`/`to` date-range filter, both always scoped to one user |
+| `expenses { user: 1, category: 1 }` | category filter and the per-category `$group` in the summary pipeline |
+| `users { email: 1 }` (unique) | login lookup and duplicate-email prevention on register |
+
+Every hot read path — list, filter, summary match stage — starts with a `user`-leading predicate, so these compound indexes match the query shapes instead of relying on collection scans.
+
+### 4.4 Aggregation usage
+
+`GET /api/expenses/summary` runs three pipelines in parallel against the same user match: overall totals (`$group` on `null`), per-category totals sorted descending, and month-bucketed totals using `$year`/`$month` bounded to the trailing six months by a `$gte` date match. Aggregation runs inside MongoDB, so summaries stay cheap as collections grow; the API returns small JSON aggregates rather than raw documents.
+
+### 4.5 Connection lifecycle and operations
+
+- `src/config/db.js` connects once at startup with `strictQuery` enabled; failures abort boot with a logged cause, and a SIGINT/SIGTERM path closes both the HTTP server and the Mongo connection for clean shutdown.
+- Tests never touch a real deployment: `mongodb-memory-server` boots an isolated in-memory instance per run, and the suites drop the database between tests for deterministic state.
+- `backend/scripts/cleanup-smoke.js` removes smoke-test accounts and their expenses from a live database — the documented one-off maintenance operation.
+- Integrity notes: expenses are only reachable through ownership-scoped queries; there is no user-deletion endpoint, so no orphan-expense path exists in the current API surface.
 
 ## 5. REST API reference
 
